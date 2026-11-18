@@ -9,12 +9,95 @@
 pub mod emulation;
 pub mod gui;
 pub mod hooks;
+pub mod mod_runtime;
 pub mod protocol;
 pub mod state;
 
 pub use emulation::EmulationProfile;
 pub use protocol::{HandshakePacket, ProtocolVersion};
-pub use state::{global_state, ViaHorizonConfig, ViaHorizonState};
+pub use state::{ViaHorizonConfig, ViaHorizonState, global_state};
+
+use mod_api::{
+    ClientHost, ClientTickPreEvent, Flow, Hooks, Registrar, RegistrationContext,
+    ScreenMouseButtonPressedPreEvent, ScreenMouseScrolledPreEvent, ScreenRenderPostEvent,
+    SettingChangedEvent, SettingSpec,
+};
+
+#[derive(Default)]
+struct ViaHorizonPlusMod;
+
+#[mod_api::horizon_mod]
+impl Hooks for ViaHorizonPlusMod {
+    fn register(&self, registrar: &mut dyn Registrar, _: &RegistrationContext) {
+        let _ = registrar.register_setting(SettingSpec::choice(
+            "protocol",
+            "Version du protocole",
+            mod_runtime::PROTOCOLS.iter().map(|(name, _)| *name),
+            0,
+        ));
+        let _ = registrar.register_setting(SettingSpec::toggle(
+            "sword_blocking",
+            "Blocage à l'épée 1.8",
+            true,
+        ));
+        let _ = registrar.register_setting(SettingSpec::toggle(
+            "sneak_height",
+            "Hauteur sneak 1.8 (1.54m)",
+            true,
+        ));
+        let _ = registrar.register_setting(SettingSpec::toggle(
+            "block_hit",
+            "Animation block-hit 1.7/1.8",
+            true,
+        ));
+        let _ = registrar.register_setting(SettingSpec::toggle(
+            "disable_cooldown",
+            "Désactiver cooldown 1.9+",
+            true,
+        ));
+    }
+
+    fn setting_changed(&self, host: &mut dyn ClientHost, _: &mut SettingChangedEvent<'_>) {
+        mod_runtime::reload_from_host(host);
+    }
+
+    fn client_tick_pre(&self, _: &mut dyn ClientHost, _: &mut ClientTickPreEvent) {
+        hooks::tick::on_tick();
+    }
+
+    fn screen_render_post(&self, host: &dyn ClientHost, event: &mut ScreenRenderPostEvent<'_>) {
+        if event.screen.id == "multiplayer" {
+            mod_runtime::ensure_loaded(host);
+            mod_runtime::draw_multiplayer_ui(event.draw, &event.screen);
+        }
+    }
+
+    fn screen_mouse_button_pressed_pre(
+        &self,
+        host: &dyn ClientHost,
+        event: &mut ScreenMouseButtonPressedPreEvent<'_>,
+    ) -> Flow {
+        if event.screen.id == "multiplayer" && event.button == 0 {
+            let (w, h) = (event.screen.rect[2], event.screen.rect[3]);
+            if mod_runtime::on_multiplayer_click(host, event.screen.mouse, w, h) {
+                return Flow::Cancel;
+            }
+        }
+        Flow::Continue
+    }
+
+    fn screen_mouse_scrolled_pre(
+        &self,
+        _: &dyn ClientHost,
+        event: &mut ScreenMouseScrolledPreEvent<'_>,
+    ) -> Flow {
+        if event.screen.id == "multiplayer" && mod_runtime::on_multiplayer_scroll(event.scroll[1])
+        {
+            return Flow::Cancel;
+        }
+        Flow::Continue
+    }
+}
 
 /// Initializes the ViaHorizonPlus mod runtime.
 pub fn init() {

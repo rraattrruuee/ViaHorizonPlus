@@ -1,15 +1,37 @@
 use super::version::ProtocolVersion;
+use std::fmt;
 use std::io::{Cursor, Read, Write};
-use thiserror::Error;
 
-#[derive(Error, Debug)]
+#[derive(Debug)]
 pub enum HandshakeError {
-    #[error("IO error: {0}")]
-    Io(#[from] std::io::Error),
-    #[error("Invalid varint")]
+    Io(std::io::Error),
     InvalidVarInt,
-    #[error("Invalid next state: {0}")]
     InvalidNextState(i32),
+}
+
+impl fmt::Display for HandshakeError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Io(e) => write!(f, "IO error: {e}"),
+            Self::InvalidVarInt => write!(f, "Invalid varint"),
+            Self::InvalidNextState(s) => write!(f, "Invalid next state: {s}"),
+        }
+    }
+}
+
+impl std::error::Error for HandshakeError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        match self {
+            Self::Io(e) => Some(e),
+            _ => None,
+        }
+    }
+}
+
+impl From<std::io::Error> for HandshakeError {
+    fn from(err: std::io::Error) -> Self {
+        Self::Io(err)
+    }
 }
 
 /// Represents the Minecraft client-to-server Handshake packet.

@@ -4,7 +4,7 @@ use crate::state::global_state;
 /// Target: `horizon_client::game::native_hooks::Game<'_>::native_render_hud`
 pub fn on_render_hud() {
     let state = global_state();
-    let config = state.config.read();
+    let config = state.config.read().unwrap();
     if !config.hud_indicator {
         return;
     }

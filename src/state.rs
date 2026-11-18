@@ -1,8 +1,7 @@
 use crate::emulation::EmulationProfile;
 use crate::protocol::ProtocolVersion;
-use parking_lot::RwLock;
 use serde::{Deserialize, Serialize};
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock, RwLock};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ViaHorizonConfig {
@@ -42,40 +41,33 @@ impl ViaHorizonState {
 
     /// Sets the active target protocol version.
     pub fn set_target_protocol(&self, version: ProtocolVersion) {
-        let mut cfg = self.config.write();
+        let mut cfg = self.config.write().unwrap();
         cfg.target_protocol = version;
     }
 
     /// Returns the target protocol version currently requested.
     pub fn get_target_protocol(&self) -> ProtocolVersion {
-        self.config.read().target_protocol
+        self.config.read().unwrap().target_protocol
     }
 
     /// Sets the connected server protocol once connected.
     pub fn set_connected_protocol(&self, version: Option<ProtocolVersion>) {
-        *self.current_connected_protocol.write() = version;
+        *self.current_connected_protocol.write().unwrap() = version;
     }
 
     /// Returns the active protocol (either current connected server protocol or target).
     pub fn effective_protocol(&self) -> ProtocolVersion {
-        if let Some(connected) = *self.current_connected_protocol.read() {
+        if let Some(connected) = *self.current_connected_protocol.read().unwrap() {
             connected
         } else {
-            self.config.read().target_protocol
+            self.config.read().unwrap().target_protocol
         }
     }
 }
 
 // Global thread-safe singleton
-static STATE: parking_lot::Mutex<Option<Arc<ViaHorizonState>>> =
-    parking_lot::Mutex::new(None);
+static STATE: OnceLock<Arc<ViaHorizonState>> = OnceLock::new();
 
 pub fn global_state() -> Arc<ViaHorizonState> {
-    let mut lock = STATE.lock();
-    if let Some(state) = lock.as_ref() {
-        return Arc::clone(state);
-    }
-    let state = Arc::new(ViaHorizonState::new());
-    *lock = Some(Arc::clone(&state));
-    state
+    Arc::clone(STATE.get_or_init(|| Arc::new(ViaHorizonState::new())))
 }
