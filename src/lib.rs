@@ -18,9 +18,9 @@ pub use protocol::{HandshakePacket, ProtocolVersion};
 pub use state::{ViaHorizonConfig, ViaHorizonState, global_state};
 
 use mod_api::{
-    ClientHost, ClientTickPreEvent, Flow, Hooks, Registrar, RegistrationContext,
-    ScreenMouseButtonPressedPreEvent, ScreenMouseScrolledPreEvent, ScreenRenderPostEvent,
-    SettingChangedEvent, SettingSpec,
+    ClientHost, ClientPacketSendEvent, ClientTickPreEvent, Flow, Hooks, MovementInputEvent,
+    Registrar, RegistrationContext, ScreenMouseButtonPressedPreEvent,
+    ScreenMouseScrolledPreEvent, ScreenRenderPostEvent, SettingChangedEvent, SettingSpec,
 };
 
 #[derive(Default)]
@@ -63,6 +63,32 @@ impl Hooks for ViaHorizonPlusMod {
 
     fn client_tick_pre(&self, _: &mut dyn ClientHost, _: &mut ClientTickPreEvent) {
         hooks::tick::on_tick();
+    }
+
+    fn client_packet_send(
+        &self,
+        host: &dyn ClientHost,
+        event: &mut ClientPacketSendEvent<'_>,
+    ) -> Flow {
+        // Servers before 1.21.2 (protocol < 768) do not have `minecraft:client_tick_end`.
+        if let Some(proto) = mod_runtime::selected_protocol_number(host)
+            && proto < 768
+            && event.packet.id.namespace() == "minecraft"
+            && event.packet.id.path() == "client_tick_end"
+        {
+            return Flow::Cancel;
+        }
+        Flow::Continue
+    }
+
+    fn movement_input(&self, host: &dyn ClientHost, event: &mut MovementInputEvent) {
+        // Pre-1.14 servers (protocol < 477) forbid sprinting while sneaking.
+        if let Some(proto) = mod_runtime::selected_protocol_number(host)
+            && proto < 477
+            && event.sneak
+        {
+            event.sprint = false;
+        }
     }
 
     fn screen_render_post(&self, host: &dyn ClientHost, event: &mut ScreenRenderPostEvent<'_>) {

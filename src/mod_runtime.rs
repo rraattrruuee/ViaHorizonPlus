@@ -139,6 +139,18 @@ pub fn get_settings() -> Settings {
     CURRENT_SETTINGS.with(|s| s.borrow().unwrap_or_default())
 }
 
+/// Returns the forced Minecraft protocol number if the user selected a specific version,
+/// or `None` when Auto-detect (`protocol_index == 0`) is active.
+pub fn selected_protocol_number(host: &dyn ClientHost) -> Option<i32> {
+    ensure_loaded(host);
+    let idx = get_settings().protocol_index;
+    if idx == 0 {
+        None
+    } else {
+        PROTOCOLS.get(idx).map(|(_, proto)| *proto)
+    }
+}
+
 fn point_in_rect(p: [f32; 2], r: [f32; 4]) -> bool {
     let [px, py] = p;
     let [rx, ry, rw, rh] = r;
