@@ -18,9 +18,9 @@ pub use protocol::{HandshakePacket, ProtocolVersion};
 pub use state::{ViaHorizonConfig, ViaHorizonState, global_state};
 
 use mod_api::{
-    ClientHost, ClientTickPreEvent, Flow, GuiRenderPostEvent, Hooks, Registrar,
-    RegistrationContext, ScreenMouseButtonPressedPreEvent, ScreenMouseScrolledPreEvent,
-    ScreenRenderPostEvent, SettingChangedEvent, SettingSpec,
+    ClientHost, ClientTickPreEvent, Flow, Hooks, Registrar, RegistrationContext,
+    ScreenMouseButtonPressedPreEvent, ScreenMouseScrolledPreEvent, ScreenRenderPostEvent,
+    SettingChangedEvent, SettingSpec,
 };
 
 #[derive(Default)]
@@ -55,11 +55,6 @@ impl Hooks for ViaHorizonPlusMod {
             "Désactiver cooldown 1.9+",
             true,
         ));
-        let _ = registrar.register_setting(SettingSpec::toggle(
-            "hud_indicator",
-            "Afficher le HUD ViaHorizonPlus",
-            true,
-        ));
     }
 
     fn setting_changed(&self, host: &mut dyn ClientHost, _: &mut SettingChangedEvent<'_>) {
@@ -68,12 +63,6 @@ impl Hooks for ViaHorizonPlusMod {
 
     fn client_tick_pre(&self, _: &mut dyn ClientHost, _: &mut ClientTickPreEvent) {
         hooks::tick::on_tick();
-    }
-
-    fn gui_render_post(&self, host: &dyn ClientHost, event: &mut GuiRenderPostEvent<'_>) {
-        if !event.gui_hidden && host.camera().is_some() {
-            mod_runtime::draw_hud_overlay(host, event.batch);
-        }
     }
 
     fn screen_render_post(&self, host: &dyn ClientHost, event: &mut ScreenRenderPostEvent<'_>) {
