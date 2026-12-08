@@ -206,16 +206,16 @@ pub fn draw_multiplayer_ui(draw: &mut dyn DrawContext, screen: &ScreenView<'_>) 
     draw.text(
         "⚙ Via",
         [btn_set_rect[0] + 18.0, btn_set_rect[1] + 6.0],
-        0xFFFFFF,
+        0xFFFFFFFF,
         true,
     );
 
     // 2. Draw Version Selector button
     let (cur_name, cur_proto) = PROTOCOLS[settings.protocol_index];
     let (ver_label, text_color) = if settings.protocol_index == 0 {
-        ("⚡ Auto (Ping) ▼".to_string(), 0xFFAA00)
+        ("⚡ Auto (Ping) ▼".to_string(), 0xFFFFAA00)
     } else {
-        (format!("🌐 {} (v{}) ▼", cur_name, cur_proto), 0x55FFFF)
+        (format!("🌐 {} (v{}) ▼", cur_name, cur_proto), 0xFF55FFFF)
     };
 
     let ver_bg = if ver_hover || ui.dropdown_open {
@@ -299,7 +299,7 @@ pub fn draw_multiplayer_ui(draw: &mut dyn DrawContext, screen: &ScreenView<'_>) 
         draw.text(
             &header_text,
             [menu_rect[0] + 6.0, menu_rect[1] + 4.0],
-            0xFFAA00,
+            0xFFFFAA00,
             true,
         );
 
@@ -317,7 +317,7 @@ pub fn draw_multiplayer_ui(draw: &mut dyn DrawContext, screen: &ScreenView<'_>) 
         draw.text(
             "▲",
             [btn_prev_rect[0] + 4.0, btn_prev_rect[1] + 2.0],
-            0xFFFFFF,
+            0xFFFFFFFF,
             false,
         );
         draw.fill(
@@ -331,7 +331,7 @@ pub fn draw_multiplayer_ui(draw: &mut dyn DrawContext, screen: &ScreenView<'_>) 
         draw.text(
             "▼",
             [btn_next_rect[0] + 4.0, btn_next_rect[1] + 2.0],
-            0xFFFFFF,
+            0xFFFFFFFF,
             false,
         );
 
@@ -361,13 +361,13 @@ pub fn draw_multiplayer_ui(draw: &mut dyn DrawContext, screen: &ScreenView<'_>) 
             };
 
             let name_color = if is_selected {
-                0x55FF55
+                0xFF55FF55
             } else if actual_idx == 0 {
-                0xFFAA00
+                0xFFFFAA00
             } else if item_hover {
-                0xFFFFFF
+                0xFFFFFFFF
             } else {
-                0xDDDDDD
+                0xFFDDDDDD
             };
             draw.text(
                 &display_name,
@@ -380,7 +380,7 @@ pub fn draw_multiplayer_ui(draw: &mut dyn DrawContext, screen: &ScreenView<'_>) 
                 let proto_text = format!("v{}", proto);
                 let proto_w = draw.text_width(&proto_text);
                 let proto_x = item_rect[0] + item_rect[2] - proto_w - 6.0;
-                draw.text(&proto_text, [proto_x, item_y + 3.0], 0xAAAAAA, true);
+                draw.text(&proto_text, [proto_x, item_y + 3.0], 0xFFAAAAAA, true);
             }
         }
     }
@@ -407,7 +407,7 @@ pub fn draw_multiplayer_ui(draw: &mut dyn DrawContext, screen: &ScreenView<'_>) 
         draw.text(
             "ViaHorizonPlus — Réglages d'émulation",
             [modal_x + 16.0, modal_y + 12.0],
-            0xFFAA00,
+            0xFFFFAA00,
             true,
         );
 
@@ -425,7 +425,7 @@ pub fn draw_multiplayer_ui(draw: &mut dyn DrawContext, screen: &ScreenView<'_>) 
         draw.text(
             &format!("Blocage épée 1.8: {}", on(settings.sword_blocking)),
             [opt1_rect[0] + 10.0, opt1_rect[1] + 6.0],
-            0xFFFFFF,
+            0xFFFFFFFF,
             true,
         );
 
@@ -441,7 +441,7 @@ pub fn draw_multiplayer_ui(draw: &mut dyn DrawContext, screen: &ScreenView<'_>) 
         draw.text(
             &format!("Hauteur sneak 1.8 (1.54m): {}", on(settings.sneak_height)),
             [opt2_rect[0] + 10.0, opt2_rect[1] + 6.0],
-            0xFFFFFF,
+            0xFFFFFFFF,
             true,
         );
 
@@ -457,7 +457,7 @@ pub fn draw_multiplayer_ui(draw: &mut dyn DrawContext, screen: &ScreenView<'_>) 
         draw.text(
             &format!("Animation block-hit: {}", on(settings.block_hit)),
             [opt3_rect[0] + 10.0, opt3_rect[1] + 6.0],
-            0xFFFFFF,
+            0xFFFFFFFF,
             true,
         );
 
@@ -473,14 +473,14 @@ pub fn draw_multiplayer_ui(draw: &mut dyn DrawContext, screen: &ScreenView<'_>) 
         draw.text(
             &format!("Désactiver cooldown 1.9+: {}", on(settings.disable_cooldown)),
             [opt4_rect[0] + 10.0, opt4_rect[1] + 6.0],
-            0xFFFFFF,
+            0xFFFFFFFF,
             true,
         );
 
         draw.text(
             "ViaHorizonPlus — GPL-3.0-or-later",
             [modal_x + 18.0, modal_y + 144.0],
-            0x888888,
+            0xFF888888,
             false,
         );
 
@@ -501,7 +501,7 @@ pub fn draw_multiplayer_ui(draw: &mut dyn DrawContext, screen: &ScreenView<'_>) 
         draw.text(
             "Fermer",
             [close_rect[0] + 28.0, close_rect[1] + 6.0],
-            0xFFFFFF,
+            0xFFFFFFFF,
             true,
         );
     }
