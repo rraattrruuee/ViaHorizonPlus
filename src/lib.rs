@@ -18,9 +18,9 @@ pub use protocol::{HandshakePacket, ProtocolVersion};
 pub use state::{ViaHorizonConfig, ViaHorizonState, global_state};
 
 use mod_api::{
-    ClientHost, ClientTickPreEvent, Flow, Hooks, Registrar, RegistrationContext,
-    ScreenMouseButtonPressedPreEvent, ScreenMouseScrolledPreEvent, ScreenRenderPostEvent,
-    SettingChangedEvent, SettingSpec,
+    ClientHost, ClientPacketEvent, ClientTickPreEvent, Flow, Hooks, Registrar,
+    RegistrationContext, ScreenMouseButtonPressedPreEvent, ScreenMouseScrolledPreEvent,
+    ScreenRenderPostEvent, SettingChangedEvent, SettingSpec,
 };
 
 #[derive(Default)]
@@ -55,6 +55,11 @@ impl Hooks for ViaHorizonPlusMod {
             "Désactiver cooldown 1.9+",
             true,
         ));
+        let _ = registrar.register_setting(SettingSpec::toggle(
+            "log_server_packets",
+            "Logger les paquets serveur (lecture seule)",
+            false,
+        ));
     }
 
     fn setting_changed(&self, host: &mut dyn ClientHost, _: &mut SettingChangedEvent<'_>) {
@@ -63,6 +68,26 @@ impl Hooks for ViaHorizonPlusMod {
 
     fn client_tick_pre(&self, _: &mut dyn ClientHost, _: &mut ClientTickPreEvent) {
         hooks::tick::on_tick();
+    }
+
+    fn client_packet(&self, host: &mut dyn ClientHost, event: &mut ClientPacketEvent<'_>) {
+        if host.setting_bool("log_server_packets").unwrap_or(false) {
+            if let Some(payload) = &event.packet.custom_payload {
+                log::info!(
+                    "[ViaHorizonPlus][S->C] {}:{} (channel={}, {} bytes)",
+                    event.packet.id.namespace(),
+                    event.packet.id.path(),
+                    payload.channel,
+                    payload.data.len()
+                );
+            } else {
+                log::info!(
+                    "[ViaHorizonPlus][S->C] {}:{}",
+                    event.packet.id.namespace(),
+                    event.packet.id.path()
+                );
+            }
+        }
     }
 
     fn screen_render_post(&self, host: &dyn ClientHost, event: &mut ScreenRenderPostEvent<'_>) {
