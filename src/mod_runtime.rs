@@ -54,6 +54,7 @@ pub struct Settings {
     pub sneak_height: bool,
     pub block_hit: bool,
     pub disable_cooldown: bool,
+    pub hud_indicator: bool,
 }
 
 impl Default for Settings {
@@ -64,6 +65,7 @@ impl Default for Settings {
             sneak_height: true,
             block_hit: true,
             disable_cooldown: true,
+            hud_indicator: true,
         }
     }
 }
@@ -83,6 +85,7 @@ impl Settings {
             sneak_height: flag("sneak_height"),
             block_hit: flag("block_hit"),
             disable_cooldown: flag("disable_cooldown"),
+            hud_indicator: flag("hud_indicator"),
         }
     }
 
@@ -93,6 +96,7 @@ impl Settings {
             ("sneak_height", self.sneak_height.to_string()),
             ("block_hit", self.block_hit.to_string()),
             ("disable_cooldown", self.disable_cooldown.to_string()),
+            ("hud_indicator", self.hud_indicator.to_string()),
         ]
     }
 }
@@ -143,6 +147,26 @@ fn point_in_rect(p: [f32; 2], r: [f32; 4]) -> bool {
     let [px, py] = p;
     let [rx, ry, rw, rh] = r;
     px >= rx && px <= rx + rw && py >= ry && py <= ry + rh
+}
+
+pub fn draw_hud_overlay(host: &dyn ClientHost, draw: &mut dyn DrawContext) {
+    ensure_loaded(host);
+    let settings = get_settings();
+    if !settings.hud_indicator {
+        return;
+    }
+    let (name, proto) = PROTOCOLS[settings.protocol_index];
+    let (label, color) = if settings.protocol_index == 0 {
+        ("ViaHorizonPlus: Auto (Ping)".to_string(), 0xFFFFAA00)
+    } else {
+        (format!("ViaHorizonPlus: {} (v{})", name, proto), 0xFF55FFFF)
+    };
+    let text_w = draw.text_width(&label);
+    let rect = [6.0, 6.0, text_w + 12.0, 16.0];
+    draw.fill(rect, 0xAA14141C);
+    draw.fill([rect[0], rect[1], rect[2], 1.0], 0xFF6A36C2);
+    draw.fill([rect[0], rect[1] + rect[3] - 1.0, rect[2], 1.0], 0xFF6A36C2);
+    draw.text(&label, [rect[0] + 6.0, rect[1] + 4.0], color, true);
 }
 
 pub fn draw_multiplayer_ui(draw: &mut dyn DrawContext, screen: &ScreenView<'_>) {
